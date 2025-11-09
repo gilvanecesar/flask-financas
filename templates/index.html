@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Contas a Pagar</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        function editarConta(id, descricao, valor, vencimento) {
+            document.getElementById('id').value = id;
+            document.getElementById('descricao').value = descricao;
+            document.getElementById('valor').value = valor;
+            document.getElementById('vencimento').value = vencimento;
+            document.getElementById('formulario').action = '/editar/' + id;
+            document.getElementById('botao').innerText = 'Atualizar';
+        }
+
+        function cancelarEdicao() {
+            document.getElementById('formulario').reset();
+            document.getElementById('formulario').action = '/salvar';
+            document.getElementById('botao').innerText = 'Salvar';
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 Contas a Pagar</h1>
+
+        <form id="formulario" action="/salvar" method="POST" class="formulario">
+            <input type="hidden" id="id" name="id">
+            <input type="text" id="descricao" name="descricao" placeholder="Descrição" required>
+            <input type="number" id="valor" name="valor" placeholder="Valor (R$)" step="0.01" required>
+            <input type="date" id="vencimento" name="vencimento" required>
+            <button type="submit" id="botao">Salvar lançamento</button>
+            <button type="button" onclick="cancelarEdicao()">Cancelar</button>
+            <a href="/exportar" class="btn-exportar">📤 Exportar para Excel</a>
+
+        </form>
+
+        <h2>📋 Lançamentos</h2>
+        <table>
+            <tr>
+                <th>Código</th>
+                <th>Descrição</th>
+                <th>Valor (R$)</th>
+                <th>Vencimento</th>
+                <th>Ações</th>
+            </tr>
+            {% for conta in contas %}
+            <tr>
+                <td>{{ conta[0] }}</td>
+                <td>{{ conta[1] }}</td>
+                <td>{{ "%.2f"|format(conta[2]) }}</td>
+                <td>{{ conta[3] }}</td>
+                <td>
+                    <button onclick="editarConta('{{ conta[0] }}', '{{ conta[1] }}', '{{ conta[2] }}', '{{ conta[3] }}')">✏️ Editar</button>
+                    <a href="/deletar/{{ conta[0] }}" onclick="return confirm('Deseja excluir este registro?')">🗑️ Excluir</a>
+                </td>
+            </tr>
+            {% endfor %}
+            <tfoot>
+                <tr>
+                    <td colspan="2" style="text-align: right;"><strong>Total:</strong></td>
+                    <td><strong>R$ {{ "%.2f"|format(total) }}</strong></td>
+                </tr>
+            </tfoot>
+
+        </table>
+    </div>
+</body>
+</html>
